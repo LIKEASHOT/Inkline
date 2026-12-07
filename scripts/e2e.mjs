@@ -13,7 +13,9 @@ const PORT = 9337
 const log = (...a) => console.log('•', ...a)
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
-const app = spawn(join(ROOT, 'node_modules/.bin/electron'), ['.', `--remote-debugging-port=${PORT}`], {
+// ZHUJU_APP_BIN=<打包后的可执行文件> 时测试打包产物，否则测试 out/ 的开发构建
+const APP_BIN = process.env.ZHUJU_APP_BIN
+const app = spawn(APP_BIN ?? join(ROOT, 'node_modules/.bin/electron'), APP_BIN ? [`--remote-debugging-port=${PORT}`] : ['.', `--remote-debugging-port=${PORT}`], {
   cwd: ROOT,
   env: { ...process.env, ZHUJU_USER_DATA: userData },
   stdio: ['ignore', 'pipe', 'pipe']
@@ -76,6 +78,7 @@ try {
   await waitFor(`document.querySelectorAll('.row').length === 3`, '参考稿自动出现')
   check(true, '参考稿（临时文件+rename）写入后界面自动出现 3 句')
   check(await evaluate(`document.querySelector('.ref-text').textContent.includes('长文档问答')`), '参考句文本正确')
+  check(await evaluate(`document.querySelector('.slot-chip').textContent === '任务介绍'`), '句槽模板已加载（标签显示“任务介绍”而非 task）')
 
   // 手打：聚焦第一句，用 insertText 模拟键入
   await evaluate(`document.querySelectorAll('.hand-input')[0].focus()`)

@@ -30,10 +30,17 @@
 - 在两句之间插入：用字母后缀，如 `p1.s2a`（排在 `p1.s2` 和 `p1.s3` 之间）。
 - 删除某句：直接删掉该锚点和文字。**不要重新编号**其余句子。
 
-## 常用句槽（slot）
+## 句槽（slot）
 
-摘要：`task` → `motivation` → `method` → `contribution`（2–3 句，每句对应 motivation 中的一个缺点）→ `result`。
+每句锚点尽量带上 slot，用户界面会据此提示“这句该写什么”。只用下面这些 key：
 
-引言最后一段：`contribution`；相关工作最后一段：`difference`（与本文的具体区别）；方法框架图说明：`caption`；实验：`sota` `ablation` `analysis` `visualization`。
+- **abstract**（摘要）：`task` 任务介绍，`motivation` 痛点动机，`method` 方法总览，`contribution` 核心贡献，`result` 实验效果
+- **intro**（引言）：`background` 任务背景，`existing` 现有进展，`motivation` 痛点动机，`caption` 动机图注，`insight` 核心洞察，`method` 方法概述，`result` 实验概览，`contribution` 贡献罗列
+- **related**（相关工作）：`scope` 综述范围，`taxonomy` 主题分类，`survey` 方法特点，`limitation` 现有局限，`difference` 与本文区别
+- **method**（方法）：`formulation` 问题定义，`overview` 框架概览，`caption` 框架图注，`module_goal` 模块动机，`mechanism` 核心机制，`equation` 公式阐释，`intuition` 设计直觉，`training` 训练与推理，`complexity` 复杂度分析
+- **experiments**（实验）：`setup` 实验设置，`implementation` 实现细节，`sota` SOTA对比，`ablation` 消融实验，`analysis` 贡献点分析，`visualization` 可视化分析，`caption` 图表图注，`error_analysis` 失败案例
+- **conclusion**（结论）：`summary` 全文总结，`takeaway` 核心发现，`limitation` 局限性，`future_work` 未来工作
+
+摘要固定顺序：`task` → `motivation` → `method` → `contribution`（2–3 句，每句对应 motivation 中的一个缺点）→ `result`。引言最后一段是 `contribution`；相关工作最后一段是 `difference`（必须具体）。
 
 每句话都要有信息量；用领域内通用的词，不要造词。

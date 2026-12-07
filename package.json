@@ -13,7 +13,9 @@
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
     "test": "vitest run",
     "dist": "electron-vite build && electron-builder --mac",
-    "e2e": "electron-vite build && node scripts/e2e.mjs"
+    "e2e": "electron-vite build && node scripts/e2e.mjs",
+    "pack": "electron-vite build && electron-builder --mac --dir",
+    "e2e:packaged": "npm run pack && ZHUJU_APP_BIN=\"release/mac-arm64/逐句.app/Contents/MacOS/逐句\" node scripts/e2e.mjs"
   },
   "dependencies": {
     "chokidar": "^6.0.0",
@@ -37,5 +39,33 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/LIKEASHOT/zhuju.git"
+  },
+  "build": {
+    "appId": "io.github.likeashot.zhuju",
+    "productName": "逐句",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "out/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "resources",
+        "to": ".",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": [
+        "dmg",
+        "zip"
+      ]
+    },
+    "asar": true
   }
 }
