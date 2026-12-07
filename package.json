@@ -38,7 +38,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/LIKEASHOT/inkline.git"
+    "url": "https://github.com/LIKEASHOT/Inkline.git"
   },
   "build": {
     "appId": "io.github.likeashot.inkline",
