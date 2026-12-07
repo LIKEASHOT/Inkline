@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import type { ParsedReference, RefSentence } from '../shared/model'
 
-const anchor = /^\s*<!--\s*lh:(p\d+\.s\d+[a-z]?)(?:\s+slot=([A-Za-z0-9_-]+))?\s*-->\s*$/
+const anchor = /^\s*<!--\s*ink:(p\d+\.s\d+[a-z]?)(?:\s+slot=([A-Za-z0-9_-]+))?\s*-->\s*$/
 const idPattern = /^p(\d+)\.s(\d+)([a-z]?)$/
 
 export function sentenceParts(id: string) {
@@ -47,7 +47,7 @@ export function parseReference(sectionId: string, raw: string | null, mtimeMs: n
       if (seen.has(id)) warnings.push('第 ' + (index + 1) + ' 行重复锚点 ' + id)
       continue
     }
-    if (!inComment && /<!--\s*lh:/.test(line)) warnings.push('第 ' + (index + 1) + ' 行锚点格式无效')
+    if (!inComment && /<!--\s*ink:/.test(line)) warnings.push('第 ' + (index + 1) + ' 行锚点格式无效')
     if (!id && !inComment && !line.trim()) flush()
     let tail = line
     if (inComment) {

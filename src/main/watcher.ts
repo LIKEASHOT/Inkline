@@ -25,7 +25,7 @@ function historyStamp(time: Date): string {
 }
 
 function snapshot(dir: string, id: string, raw: string): void {
-  const folder = join(dir, '.longhand', 'reference-history', id)
+  const folder = join(dir, '.inkline', 'reference-history', id)
   mkdirSync(folder, { recursive: true })
   let stamp = Date.now()
   for (;;) {

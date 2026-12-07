@@ -318,8 +318,8 @@ function InitPaper({
       >
         <div className="welcome-brand small">新建论文</div>
         <p className="welcome-sub">
-          <code>{dir}</code> 里还没有逐句的配置，将在这里创建 <code>longhand.yaml</code>、<code>reference/</code>、
-          <code>mine/</code> 和给项目对话看的 <code>LONGHAND_PROTOCOL.md</code>（已有文件不会被覆盖）。
+          <code>{dir}</code> 里还没有逐句的配置，将在这里创建 <code>inkline.yaml</code>、<code>reference/</code>、
+          <code>mine/</code> 和给项目对话看的 <code>INKLINE_PROTOCOL.md</code>（已有文件不会被覆盖）。
         </p>
         <label className="field block">
           <span>论文标题（可以先写暂定名）</span>

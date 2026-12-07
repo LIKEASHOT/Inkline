@@ -42,11 +42,11 @@ export class PaperSession {
   }
 
   async init(dir: string, opts: { title: string; venue: VenuePreset }): Promise<PaperSnapshot> {
-    for (const folder of ['reference', 'mine', 'export', '.longhand/reference-history']) {
+    for (const folder of ['reference', 'mine', 'export', '.inkline/reference-history']) {
       mkdirSync(join(dir, folder), { recursive: true })
     }
-    createOnce(() => copyFileSync(join(this.resources, 'LONGHAND_PROTOCOL.md'), join(dir, 'LONGHAND_PROTOCOL.md'), constants.COPYFILE_EXCL))
-    createOnce(() => writeFileSync(join(dir, 'longhand.yaml'), stringify(normalizeConfig(dir, opts)), { flag: 'wx' }))
+    createOnce(() => copyFileSync(join(this.resources, 'INKLINE_PROTOCOL.md'), join(dir, 'INKLINE_PROTOCOL.md'), constants.COPYFILE_EXCL))
+    createOnce(() => writeFileSync(join(dir, 'inkline.yaml'), stringify(normalizeConfig(dir, opts)), { flag: 'wx' }))
     const paper = await this.open(dir)
     if (!paper) throw new Error('论文初始化失败')
     return paper

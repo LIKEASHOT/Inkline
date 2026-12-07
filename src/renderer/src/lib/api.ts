@@ -1,5 +1,5 @@
-import type { LonghandApi } from '@shared/ipc'
+import type { InklineApi } from '@shared/ipc'
 import { createMockApi } from './mock'
 
-export const isMock = typeof window.longhand === 'undefined'
-export const api: LonghandApi = isMock ? createMockApi() : window.longhand
+export const isMock = typeof window.inkline === 'undefined'
+export const api: InklineApi = isMock ? createMockApi() : window.inkline

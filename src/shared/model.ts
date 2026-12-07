@@ -6,7 +6,7 @@ export type SentenceId = string
 /** 章节 id，例如 abstract / intro / related / method / experiments / conclusion */
 export type SectionId = string
 
-// ───────── 论文配置：<paperDir>/longhand.yaml ─────────
+// ───────── 论文配置：<paperDir>/inkline.yaml ─────────
 
 export type VenuePreset = 'conf-8' | 'conf-9' | 'journal' | 'custom'
 

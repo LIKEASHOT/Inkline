@@ -30,8 +30,8 @@ docs/research/        调研产出
 
 ```
 <paperDir>/
-  longhand.yaml              论文配置（App 写；用户也可手改）
-  LONGHAND_PROTOCOL.md       给项目对话看的写作协议（initPaper 时生成）
+  inkline.yaml              论文配置（App 写；用户也可手改）
+  INKLINE_PROTOCOL.md       给项目对话看的写作协议（initPaper 时生成）
   reference/              ← 项目对话写；App 只读
     abstract.md
     intro.md
@@ -43,11 +43,11 @@ docs/research/        调研产出
     abstract.json …
   export/
     draft-zh.md           exportDraft 产物
-  .longhand/
+  .inkline/
     reference-history/<section>/<yyyyMMdd-HHmmss>.md   参考稿每次变化前的快照
 ```
 
-### longhand.yaml
+### inkline.yaml
 
 ```yaml
 title: 论文标题
@@ -69,17 +69,17 @@ venue 预设：conf-8 → pageLimit 8；conf-9 → 9；journal → 14；custom �
 每句前一行放锚点，锚点独占一行：
 
 ```markdown
-<!-- lh:p1.s1 slot=task -->
+<!-- ink:p1.s1 slot=task -->
 大语言模型（Large Language Models, LLMs）已在多种推理任务上展现出强大能力。
-<!-- lh:p1.s2 slot=motivation -->
+<!-- ink:p1.s2 slot=motivation -->
 然而，现有方法在长文档场景下……
 ```
 
-- 正则：`^\s*<!--\s*lh:(p\d+\.s\d+[a-z]?)(?:\s+slot=([A-Za-z0-9_-]+))?\s*-->\s*$`
+- 正则：`^\s*<!--\s*ink:(p\d+\.s\d+[a-z]?)(?:\s+slot=([A-Za-z0-9_-]+))?\s*-->\s*$`
 - 句子 id：`p<段>.s<句>`，从 1 开始；插入用一个小写字母后缀（`p1.s2a` 排在 `p1.s2` 与 `p1.s3` 之间）。
 - 句子文本 = 该锚点之后、下一个锚点之前的所有行：去掉空行、去掉以 `#` 开头的 Markdown 标题行、去掉其他 HTML 注释，剩余行 trim 后以**空字符串**连接（中文不需要空格；若相邻两侧都是 ASCII 字母数字则以一个空格连接）。
 - 第一个锚点之前的非空文本、或整个文件没有锚点时的全部文本 → `unanchored`（按空行分块），界面整块显示，不参与逐句对照。
-- 重复 id：保留第一个，后者记入 `warnings`。格式不对的 `lh:` 注释记入 `warnings`。
+- 重复 id：保留第一个，后者记入 `warnings`。格式不对的 `ink:` 注释记入 `warnings`。
 - `hash` = 句子文本 sha1 的前 12 位十六进制。
 - 排序：按段号、句号数字升序，字母后缀排在同号之后。显示顺序以此为准，而非文件中的出现顺序。
 
@@ -105,12 +105,12 @@ venue 预设：conf-8 → pageLimit 8；conf-9 → 9；journal → 14；custom �
 ## 4. 主进程职责（后端）
 
 1. **设置**：`<userData>/settings.json`，`AppSettings`。
-2. **openPaper**：读 `longhand.yaml`（缺字段补默认值，未知字段保留）；读每章 reference + mine；启动 chokidar 监听 `reference/`。同一时刻只打开一篇论文，打开新论文时关掉旧监听。
+2. **openPaper**：读 `inkline.yaml`（缺字段补默认值，未知字段保留）；读每章 reference + mine；启动 chokidar 监听 `reference/`。同一时刻只打开一篇论文，打开新论文时关掉旧监听。
 3. **监听**：
    - 项目对话常用“写临时文件再 rename”，要能处理 unlink→add、change、add；按文件防抖 ~300ms 后重新解析，推 `evt:reference-changed`。
    - 只认 `reference/<sectionId>.md` 且 sectionId 在配置里的文件；其他忽略。
-   - 解析出的内容与上次不同才推送；推送前把**旧内容**快照到 `.longhand/reference-history/`。
-4. **initPaper**：建目录与 `longhand.yaml`、`LONGHAND_PROTOCOL.md`（模板在 `resources/LONGHAND_PROTOCOL.md`），已存在的文件不覆盖。
+   - 解析出的内容与上次不同才推送；推送前把**旧内容**快照到 `.inkline/reference-history/`。
+4. **initPaper**：建目录与 `inkline.yaml`、`INKLINE_PROTOCOL.md`（模板在 `resources/INKLINE_PROTOCOL.md`），已存在的文件不覆盖。
 5. **exportDraft**：按章节顺序、句子顺序合并 `mine` 的 zh 为 Markdown：`# <Section title>`，同段句子直接相连，段与段空一行。
 6. **getTemplates**：读 `resources/templates/*.yaml`（开发时在项目根，打包后在 `process.resourcesPath`）。
 7. **窗口**：macOS 隐藏式标题栏（`titleBarStyle: 'hiddenInset'`），最小 1100×700；自定义菜单时**必须保留** `role: 'editMenu'`，否则撤销/全选快捷键失效；`contextIsolation: true`、`sandbox: true`、`nodeIntegration: false`。
@@ -121,9 +121,9 @@ venue 预设：conf-8 → pageLimit 8；conf-9 → 9；journal → 14；custom �
 - 布局：左侧章节导航；中间对照栏（参考句）与我的稿逐句对齐；顶部当前章节与句槽提示。
 - 对照模式：参考句始终可见；我的输入框逐句对应。
 - **禁粘贴**：在我的输入框拦截 `paste`、`drop`、`beforeinput(insertFromPaste|insertFromDrop|insertReplacementText 来自拖拽)`；不碰 composition 事件（中文输入法正常）。被拦截时轻提示并计入 `stats.pasteBlocked`。参考栏可以选中、可以复制——但复制了也粘不进来。
-- 无 `window.longhand` 时（浏览器里跑 renderer）使用 mock，方便独立开发。
+- 无 `window.inkline` 时（浏览器里跑 renderer）使用 mock，方便独立开发。
 - 视觉：Claude 风格暖色——象牙白底、暖近黑文字、陶土橙强调色、正文衬线体，中文 PingFang SC / Songti SC。不使用 Claude 的 logo 与名字。
 
 ## 6. 外部项目对话协议
 
-见 `resources/LONGHAND_PROTOCOL.md`（initPaper 时复制到论文文件夹），也可以把它贴进项目对话的 `CLAUDE.md` / `AGENTS.md`。
+见 `resources/INKLINE_PROTOCOL.md`（initPaper 时复制到论文文件夹），也可以把它贴进项目对话的 `CLAUDE.md` / `AGENTS.md`。

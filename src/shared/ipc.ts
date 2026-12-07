@@ -1,5 +1,5 @@
-// 逐句 · IPC 契约（v0.1：中文稿阶段）。renderer 只通过 window.longhand 访问主进程。
-// main 侧在 src/main 实现每个 channel；preload 侧把它们包装成 LonghandApi。
+// 逐句 · IPC 契约（v0.1：中文稿阶段）。renderer 只通过 window.inkline 访问主进程。
+// main 侧在 src/main 实现每个 channel；preload 侧把它们包装成 InklineApi。
 
 import type {
   AppSettings,
@@ -16,7 +16,7 @@ import type {
 
 export type Unsubscribe = () => void
 
-export interface LonghandApi {
+export interface InklineApi {
   // 设置
   getSettings(): Promise<AppSettings>
   updateSettings(patch: Partial<AppSettings>): Promise<AppSettings>
@@ -24,9 +24,9 @@ export interface LonghandApi {
   // 论文
   /** 弹出系统文件夹选择框，返回路径或 null */
   pickPaperDir(): Promise<string | null>
-  /** 打开论文文件夹并开始监听 reference/；没有 longhand.yaml 时返回 null（由前端引导 initPaper） */
+  /** 打开论文文件夹并开始监听 reference/；没有 inkline.yaml 时返回 null（由前端引导 initPaper） */
   openPaper(dir: string): Promise<PaperSnapshot | null>
-  /** 在 dir 下创建 longhand.yaml、reference/、mine/、LONGHAND_PROTOCOL.md（不覆盖已有文件），然后打开 */
+  /** 在 dir 下创建 inkline.yaml、reference/、mine/、INKLINE_PROTOCOL.md（不覆盖已有文件），然后打开 */
   initPaper(dir: string, opts: { title: string; venue: VenuePreset }): Promise<PaperSnapshot>
   updatePaperConfig(patch: Partial<PaperConfig>): Promise<PaperConfig>
   getSection(sectionId: SectionId): Promise<SectionState>
@@ -70,6 +70,6 @@ export const IPC = {
 
 declare global {
   interface Window {
-    longhand: LonghandApi
+    inkline: InklineApi
   }
 }
