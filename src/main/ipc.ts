@@ -2,19 +2,23 @@ import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron'
 import { join } from 'node:path'
 import { IPC, type InklineApi } from '../shared/ipc'
 import { PaperSession } from './paper'
-import { Settings } from './settings'
+import type { Settings } from './settings'
 import { getTemplates } from './templates'
+import { applyTheme } from './theme'
 
-export function connectWindow(win: BrowserWindow): void {
+export function connectWindow(win: BrowserWindow, settings: Settings): void {
   const resources = app.isPackaged ? process.resourcesPath : join(app.getAppPath(), 'resources')
-  const settings = new Settings(app.getPath('userData'))
   const paper = new PaperSession(resources, settings, event => {
     if (!win.isDestroyed()) win.webContents.send(IPC.evtReferenceChanged, event)
   })
   type Requests = Omit<InklineApi, 'onReferenceChanged' | 'onFlushRequest'>
   const handlers: Requests = {
     getSettings: async () => settings.get(),
-    updateSettings: async patch => settings.update(patch),
+    updateSettings: async patch => {
+      const updated = settings.update(patch)
+      if ('theme' in patch) applyTheme(updated.theme)
+      return updated
+    },
     pickPaperDir: async () => {
       const result = await dialog.showOpenDialog(win, { properties: ['openDirectory', 'createDirectory'] })
       return result.canceled ? null : result.filePaths[0] ?? null

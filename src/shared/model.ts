@@ -109,6 +109,8 @@ export interface SlotTemplate {
 export interface AppSettings {
   recentPapers: string[]
   lastPaper?: string
+  /** 界面主题；默认 'light'。main 侧同步 nativeTheme.themeSource（标题栏、滚动条、原生控件跟着变） */
+  theme?: 'light' | 'dark' | 'system'
   /** 是否允许在我的输入框粘贴；默认 false（禁止） */
   allowPaste?: boolean
   /** 写作模式，v0.1 只有对照模式 */

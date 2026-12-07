@@ -3,7 +3,9 @@ import type { AppSettings } from '../shared/model'
 import { atomicWrite, readOptional } from './files'
 
 function normalize(input: Partial<AppSettings>): AppSettings {
-  return { ...input, mode: 'compare', recentPapers: [...new Set((input.recentPapers ?? []).map(p => resolve(p)))].slice(0, 10) }
+  const settings: AppSettings = { ...input, mode: 'compare', recentPapers: [...new Set((input.recentPapers ?? []).map(p => resolve(p)))].slice(0, 10) }
+  if (settings.theme !== 'light' && settings.theme !== 'dark' && settings.theme !== 'system') delete settings.theme
+  return settings
 }
 
 export class Settings {

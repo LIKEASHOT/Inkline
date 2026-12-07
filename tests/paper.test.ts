@@ -122,3 +122,17 @@ it('deduplicates and caps recent papers and reads YAML templates', () => {
   expect(getTemplates(root)).toEqual([{ key: 'intro', title: '引言', guidance: [], slots: [] }])
   expect(existsSync(join(root, '设置/settings.json'))).toBe(true)
 })
+
+it.each(['light', 'dark', 'system'] as const)('preserves the %s theme across settings updates', theme => {
+  expect(settings.update({ theme }).theme).toBe(theme)
+  expect(settings.update({ allowPaste: true }).theme).toBe(theme)
+  expect(settings.get().theme).toBe(theme)
+})
+
+it('omits the theme for missing or unsupported values', () => {
+  expect(settings.get()).not.toHaveProperty('theme')
+  const userData = join(root, '设置')
+  mkdirSync(userData)
+  writeFileSync(join(userData, 'settings.json'), JSON.stringify({ theme: 'auto' }))
+  expect(settings.get()).not.toHaveProperty('theme')
+})

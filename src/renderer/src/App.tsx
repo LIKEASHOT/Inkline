@@ -3,6 +3,7 @@ import type { MineSentence, PaperSnapshot, SectionState, SlotTemplate, VenuePres
 import { api, isMock } from './lib/api'
 import { sectionProgress } from './lib/ids'
 import { SectionView } from './components/SectionView'
+import { applyTheme, initialTheme, type ThemePref } from './lib/theme'
 
 const VENUES: { value: VenuePreset; label: string; pages: number }[] = [
   { value: 'conf-8', label: '会议 · 8 页', pages: 8 },
@@ -24,6 +25,12 @@ export function App() {
   const [activeId, setActiveId] = useState<string>('abstract')
   const [templates, setTemplates] = useState<SlotTemplate[]>([])
   const [allowPaste, setAllowPaste] = useState(false)
+  const [theme, setTheme] = useState<ThemePref>(initialTheme())
+  const changeTheme = useCallback(async (t: ThemePref) => {
+    setTheme(t)
+    applyTheme(t)
+    await api.updateSettings({ theme: t })
+  }, [])
   const [toast, setToast] = useState<{ text: string; action?: { label: string; run(): void } } | null>(null)
   const toastTimer = useRef<number>(0)
 
@@ -61,6 +68,9 @@ export function App() {
       .getSettings()
       .then(async (s) => {
         setAllowPaste(!!s.allowPaste)
+        const t = s.theme ?? 'light'
+        setTheme(t)
+        applyTheme(t)
         if (s.lastPaper) {
           try {
             const snap = await api.openPaper(s.lastPaper)
@@ -202,6 +212,28 @@ export function App() {
               ))}
             </select>
           </label>
+          <div className="field">
+            <span>外观</span>
+          </div>
+          <div className="segmented" role="radiogroup" aria-label="外观">
+            {(
+              [
+                ['light', '浅色'],
+                ['dark', '深色'],
+                ['system', '跟随系统']
+              ] as const
+            ).map(([v, label]) => (
+              <button
+                key={v}
+                role="radio"
+                aria-checked={theme === v}
+                className={theme === v ? 'on' : ''}
+                onClick={() => changeTheme(v)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
           <label className="field toggle" title="默认关闭：输入框只接受手打">
             <span>允许粘贴</span>
             <input

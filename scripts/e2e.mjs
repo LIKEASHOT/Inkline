@@ -63,6 +63,7 @@ try {
   await connect()
   await waitFor(`!!document.querySelector('.welcome, .app')`, '首屏')
   check(await evaluate(`typeof window.inkline === 'object' && !!document.querySelector('.welcome')`), '真实 preload 生效，首次启动显示欢迎页')
+  check(await evaluate(`document.documentElement.dataset.theme === 'light'`), '默认浅色模式（不随系统深色）')
 
   // 新建论文（绕过系统对话框）
   await evaluate(`(async () => { await window.inkline.initPaper(${JSON.stringify(paperDir)}, { title: '测试论文', venue: 'conf-8' }); await window.inkline.updateSettings({ lastPaper: ${JSON.stringify(paperDir)} }); location.reload() })()`)
@@ -128,6 +129,17 @@ try {
   await waitFor(`!document.querySelector('.row.status-stale')`, '清除变更标记')
   check(true, '点“已看过新参考”后标记清除')
   check(existsSync(join(paperDir, '.inkline/reference-history/abstract')), '旧参考稿已快照到 .inkline/reference-history')
+
+  // 主题切换
+  const clickTheme = (label) => evaluate(`[...document.querySelectorAll('.segmented button')].find(b => b.textContent === '${label}').click()`)
+  await clickTheme('深色')
+  await sleep(300)
+  check(await evaluate(`document.documentElement.dataset.theme === 'dark'`), '切换到深色')
+  check(JSON.parse(readFileSync(join(userData, 'settings.json'), 'utf8')).theme === 'dark', '深色写入设置')
+  await shot('e2e-dark.png')
+  await clickTheme('浅色')
+  await sleep(300)
+  check(await evaluate(`document.documentElement.dataset.theme === 'light'`), '切回浅色')
 
   // 粘贴开关：打开后允许粘贴，并单独记字数；关上后恢复拦截
   const cmdV = async () => {

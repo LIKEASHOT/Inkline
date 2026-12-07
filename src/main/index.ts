@@ -1,18 +1,20 @@
-import { app, BrowserWindow, ipcMain, Menu } from 'electron'
+import { app, BrowserWindow, ipcMain, Menu, nativeTheme } from 'electron'
 import { IPC } from '../shared/ipc'
 import { connectWindow } from './ipc'
+import { Settings } from './settings'
+import { applyTheme, updateWindowBackgrounds, windowBackgroundColor } from './theme'
 import { join } from 'node:path'
 
 // 测试用：隔离设置目录，避免端到端测试改写真实设置
 if (process.env.INKLINE_USER_DATA) app.setPath('userData', process.env.INKLINE_USER_DATA)
 
-function createWindow(): void {
+function createWindow(settings: Settings): void {
   const win = new BrowserWindow({
     width: 1280, height: 820, minWidth: 1100, minHeight: 700,
-    titleBarStyle: 'hiddenInset', backgroundColor: '#F5F1E8',
+    titleBarStyle: 'hiddenInset', backgroundColor: windowBackgroundColor(),
     webPreferences: { preload: join(import.meta.dirname, '../preload/index.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false }
   })
-  connectWindow(win)
+  connectWindow(win, settings)
   guardUnsavedOnClose(win)
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
   // 禁止跳到别的页面，但允许刷新当前页（location.reload / Cmd+R）
@@ -50,10 +52,13 @@ function guardUnsavedOnClose(win: BrowserWindow): void {
 }
 
 app.whenReady().then(() => {
+  const settings = new Settings(app.getPath('userData'))
+  applyTheme(settings.get().theme)
+  nativeTheme.on('updated', updateWindowBackgrounds)
   Menu.setApplicationMenu(Menu.buildFromTemplate([
     { role: 'appMenu' }, { role: 'editMenu' }, { role: 'viewMenu' }, { role: 'windowMenu' }
   ]))
-  createWindow()
+  createWindow(settings)
+  app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(settings) })
 })
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit() })
-app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow() })
