@@ -23,14 +23,14 @@ export function normalizeConfig(dir: string, input: Partial<PaperConfig>): Paper
 }
 
 export function readConfig(dir: string): PaperConfig | null {
-  const raw = readOptional(join(dir, 'zhuju.yaml'))
+  const raw = readOptional(join(dir, 'longhand.yaml'))
   if (raw === null) return null
   return normalizeConfig(dir, parse(raw) ?? {})
 }
 
 export function updateConfig(dir: string, patch: Partial<PaperConfig>): PaperConfig {
   const current = readConfig(dir)
-  if (!current) throw new Error('找不到 zhuju.yaml')
+  if (!current) throw new Error('找不到 longhand.yaml')
   const byId = new Map(current.sections.map(s => [s.id, s]))
   const updated = normalizeConfig(dir, {
     ...current, ...patch,
@@ -38,6 +38,6 @@ export function updateConfig(dir: string, patch: Partial<PaperConfig>): PaperCon
       ? pages[patch.venue] : current.pageLimit),
     sections: patch.sections?.map(s => ({ ...byId.get(s.id), ...s })) ?? current.sections
   })
-  atomicWrite(join(dir, 'zhuju.yaml'), stringify(updated))
+  atomicWrite(join(dir, 'longhand.yaml'), stringify(updated))
   return updated
 }

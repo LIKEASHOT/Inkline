@@ -1,5 +1,5 @@
-// 浏览器里单独跑 renderer 时用的模拟后端（没有 window.zhuju）。
-import type { ZhujuApi } from '@shared/ipc'
+// 浏览器里单独跑 renderer 时用的模拟后端（没有 window.longhand）。
+import type { LonghandApi } from '@shared/ipc'
 import type {
   AppSettings,
   MineSection,
@@ -65,7 +65,7 @@ const TEMPLATES: SlotTemplate[] = [
   }
 ]
 
-export function createMockApi(): ZhujuApi {
+export function createMockApi(): LonghandApi {
   const listeners = new Set<(e: ReferenceChangedEvent) => void>()
   let settings: AppSettings = { recentPapers: [], mode: 'compare' }
   const config: PaperConfig = {
@@ -98,8 +98,8 @@ export function createMockApi(): ZhujuApi {
   const state = (id: string): SectionState => ({ sectionId: id, reference: refs.get(id)!, mine: mine.get(id)! })
   const snapshot = () => ({ dir: '/mock/paper', config, sections: config.sections.map((s) => state(s.id)) })
 
-  // 控制台里调用 __zhujuMock.changeRef() 模拟项目对话改了参考稿
-  ;(window as unknown as Record<string, unknown>).__zhujuMock = {
+  // 控制台里调用 __longhandMock.changeRef() 模拟项目对话改了参考稿
+  ;(window as unknown as Record<string, unknown>).__longhandMock = {
     changeRef() {
       const r = refs.get('abstract')!
       const sentences = r.sentences.map((x) =>

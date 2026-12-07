@@ -1,8 +1,8 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
-import { IPC, type ZhujuApi } from '../shared/ipc'
+import { IPC, type LonghandApi } from '../shared/ipc'
 import type { ReferenceChangedEvent } from '../shared/model'
 
-const api: ZhujuApi = {
+const api: LonghandApi = {
   getSettings: () => ipcRenderer.invoke(IPC.getSettings),
   updateSettings: patch => ipcRenderer.invoke(IPC.updateSettings, patch),
   pickPaperDir: () => ipcRenderer.invoke(IPC.pickPaperDir),
@@ -26,4 +26,4 @@ const api: ZhujuApi = {
   }
 }
 
-contextBridge.exposeInMainWorld('zhuju', api)
+contextBridge.exposeInMainWorld('longhand', api)

@@ -6,18 +6,18 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
-const S = mkdtempSync(join(tmpdir(), 'zhuju-e2e-shots-'))
+const S = mkdtempSync(join(tmpdir(), 'longhand-e2e-shots-'))
 const paperDir = mkdtempSync(join(tmpdir(), '逐句测试论文-'))
-const userData = mkdtempSync(join(tmpdir(), 'zhuju-ud-'))
+const userData = mkdtempSync(join(tmpdir(), 'longhand-ud-'))
 const PORT = 9337
 const log = (...a) => console.log('•', ...a)
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
-// ZHUJU_APP_BIN=<打包后的可执行文件> 时测试打包产物，否则测试 out/ 的开发构建
-const APP_BIN = process.env.ZHUJU_APP_BIN
+// LONGHAND_APP_BIN=<打包后的可执行文件> 时测试打包产物，否则测试 out/ 的开发构建
+const APP_BIN = process.env.LONGHAND_APP_BIN
 const app = spawn(APP_BIN ?? join(ROOT, 'node_modules/.bin/electron'), APP_BIN ? [`--remote-debugging-port=${PORT}`] : ['.', `--remote-debugging-port=${PORT}`], {
   cwd: ROOT,
-  env: { ...process.env, ZHUJU_USER_DATA: userData },
+  env: { ...process.env, LONGHAND_USER_DATA: userData },
   stdio: ['ignore', 'pipe', 'pipe']
 })
 app.stderr.on('data', (d) => { const s = String(d); if (/error/i.test(s) && !/DevTools|GPU|Autofill/.test(s)) process.stderr.write('[electron] ' + s) })
@@ -62,17 +62,17 @@ async function shot(name) {
 try {
   await connect()
   await waitFor(`!!document.querySelector('.welcome, .app')`, '首屏')
-  check(await evaluate(`typeof window.zhuju === 'object' && !!document.querySelector('.welcome')`), '真实 preload 生效，首次启动显示欢迎页')
+  check(await evaluate(`typeof window.longhand === 'object' && !!document.querySelector('.welcome')`), '真实 preload 生效，首次启动显示欢迎页')
 
   // 新建论文（绕过系统对话框）
-  await evaluate(`(async () => { await window.zhuju.initPaper(${JSON.stringify(paperDir)}, { title: '测试论文', venue: 'conf-8' }); await window.zhuju.updateSettings({ lastPaper: ${JSON.stringify(paperDir)} }); location.reload() })()`)
+  await evaluate(`(async () => { await window.longhand.initPaper(${JSON.stringify(paperDir)}, { title: '测试论文', venue: 'conf-8' }); await window.longhand.updateSettings({ lastPaper: ${JSON.stringify(paperDir)} }); location.reload() })()`)
   await sleep(1500)
   await waitFor(`!!document.querySelector('.app .nav-item')`, '论文界面')
-  check(existsSync(join(paperDir, 'zhuju.yaml')) && existsSync(join(paperDir, 'ZHUJU_PROTOCOL.md')), 'initPaper 生成 zhuju.yaml 与 ZHUJU_PROTOCOL.md')
+  check(existsSync(join(paperDir, 'longhand.yaml')) && existsSync(join(paperDir, 'LONGHAND_PROTOCOL.md')), 'initPaper 生成 longhand.yaml 与 LONGHAND_PROTOCOL.md')
 
   // 项目对话写参考稿：先写临时文件再 rename
   mkdirSync(join(paperDir, 'reference'), { recursive: true })
-  const md = `# 摘要\n<!-- zj:p1.s1 slot=task -->\n长文档问答要求模型在数万词元中定位证据。\n<!-- zj:p1.s2 slot=motivation -->\n然而，现有方法将文档切成固定长度片段，破坏了跨片段依赖。\n<!-- zj:p1.s3 slot=method -->\n为此，本文提出 StructRAG 框架。\n`
+  const md = `# 摘要\n<!-- lh:p1.s1 slot=task -->\n长文档问答要求模型在数万词元中定位证据。\n<!-- lh:p1.s2 slot=motivation -->\n然而，现有方法将文档切成固定长度片段，破坏了跨片段依赖。\n<!-- lh:p1.s3 slot=method -->\n为此，本文提出 StructRAG 框架。\n`
   writeFileSync(join(paperDir, 'reference/.abstract.md.tmp'), md)
   renameSync(join(paperDir, 'reference/.abstract.md.tmp'), join(paperDir, 'reference/abstract.md'))
   await waitFor(`document.querySelectorAll('.row').length === 3`, '参考稿自动出现')
@@ -127,7 +127,7 @@ try {
   await evaluate(`[...document.querySelectorAll('.row.status-stale .link-btn')].find(b => b.textContent.includes('已看过')).click()`)
   await waitFor(`!document.querySelector('.row.status-stale')`, '清除变更标记')
   check(true, '点“已看过新参考”后标记清除')
-  check(existsSync(join(paperDir, '.zhuju/reference-history/abstract')), '旧参考稿已快照到 .zhuju/reference-history')
+  check(existsSync(join(paperDir, '.longhand/reference-history/abstract')), '旧参考稿已快照到 .longhand/reference-history')
 
   // 粘贴开关：打开后允许粘贴，并单独记字数；关上后恢复拦截
   const cmdV = async () => {
@@ -152,7 +152,7 @@ try {
   check(JSON.parse(readFileSync(join(userData, 'settings.json'), 'utf8')).allowPaste === false, '开关状态写入设置')
 
   // 导出
-  const exp = await evaluate(`window.zhuju.exportDraft()`)
+  const exp = await evaluate(`window.longhand.exportDraft()`)
   const draft = readFileSync(exp.path, 'utf8')
   check(draft.includes('长文档问答需要模型在很长的上下文里找证据。中文'), '导出中文稿内容正确（同段句子相连）')
   log('导出内容：\n' + draft)

@@ -5,21 +5,21 @@
 ## 你写哪里
 
 - 只写本文件夹下的 `reference/<章节id>.md`。
-- 章节 id 见 `zhuju.yaml` 的 `sections`，默认：`abstract` `intro` `related` `method` `experiments` `conclusion`。
+- 章节 id 见 `longhand.yaml` 的 `sections`，默认：`abstract` `intro` `related` `method` `experiments` `conclusion`。
 - **永远不要写 `mine/`**。那是用户亲手写的稿子。你可以读 `mine/<章节id>.json`（字段 `sentences[].zh`）来了解用户写到哪、写得怎样。
 
 ## 格式：每句一个锚点
 
 ```markdown
-<!-- zj:p1.s1 slot=task -->
+<!-- lh:p1.s1 slot=task -->
 大语言模型（Large Language Models, LLMs）已在多种推理任务上展现出强大能力。
-<!-- zj:p1.s2 slot=motivation -->
+<!-- lh:p1.s2 slot=motivation -->
 然而，现有方法在长文档场景下难以保持推理一致性。
-<!-- zj:p2.s1 -->
+<!-- lh:p2.s1 -->
 第二段的第一句……
 ```
 
-- 锚点独占一行：`<!-- zj:p<段号>.s<句号> slot=<句槽> -->`，`slot=` 可省略。
+- 锚点独占一行：`<!-- lh:p<段号>.s<句号> slot=<句槽> -->`，`slot=` 可省略。
 - **一个锚点只放一句话。** 段号、句号从 1 开始。
 - 专业术语可直接写英文（如 Large Language Models、ablation study），不要硬翻。
 - 可以用 `#` 标题行做分隔，逐句会忽略它们。

@@ -13,7 +13,7 @@
 | **3. 引擎原语 `\pdfsavepos` / `\pdflastxpos` / `\pdflastypos`** | 直接调用 pdfTeX 原语（或 LuaTeX 的 `\savepos` / `\lastxpos` / `\lastypos`）写入自定义辅助文件 | 同上（物理页码需自维护船出计数 `shipout`） | 亚像素级 | **优点**：不依赖 `zref` 宏包。<br>**缺点**：① 引擎碎片化严重（pdfTeX 用 `\pdfsavepos`，LuaTeX ≥ 0.85 用 `\savepos`，XeTeX 用 `\pdfsavepos`）；② 自己维护绝对页码（避免 `\pagenumbering{roman}` 干扰）和异步 `\write` 延迟展开极易踩坑，本质是在重复造 `zref` 的轮子。 | ★★☆☆☆（不如直接用 `zref`） |
 | **4. 读 `.log`（或 `synctex.gz` / 解析 PDF 文本）** | 解析编译日志里的 `[1] [2]` 船出标记，或解析 PDF / SyncTeX 反查标题坐标 | `.log` 只有粗略页号；PDF/SyncTeX 可得坐标 | `.log` 极粗；PDF 脆弱 | **优点**：完全不改 `.tex`。<br>**缺点**：① `.log` 默认不打印章节纵坐标，且浮动体/警告会打乱行序；② 解析 PDF 文本匹配标题极易被双栏折行、自定义标题样式（如 CVPR 全大写/小号罗马数字编号）、正文出现同名短语误判；③ `synctex.gz` 映射的是源码行号而非语义章节结构，遇到 `\input` 拆文件或宏展开时维护成本高。 | ★★☆☆☆（仅可作为完全无法改 `.tex` 时的兜底） |
 
-**结论**：采用 **`zref-abspage` + `zref-savepos`** 配合一个极简辅助样式文件 `zhuju-measure.sty` 是最可靠、跨引擎且最易维护的方案。官方文档参见 [CTAN: zref](https://www.ctan.org/pkg/zref)（[zref.pdf](https://mirrors.ctan.org/macros/latex/contrib/zref/zref.pdf)）。
+**结论**：采用 **`zref-abspage` + `zref-savepos`** 配合一个极简辅助样式文件 `longhand-measure.sty` 是最可靠、跨引擎且最易维护的方案。官方文档参见 [CTAN: zref](https://www.ctan.org/pkg/zref)（[zref.pdf](https://mirrors.ctan.org/macros/latex/contrib/zref/zref.pdf)）。
 
 ---
 
@@ -42,28 +42,28 @@ AI/CV/NLP 顶会分为**双栏**（CVPR、ICCV、ECCV、ACL、EMNLP、ICML、AAA
 
 ### 1. 需要在用户 `main.tex` 里加什么？
 
-**方式 A（推荐，最显式稳定）**：把「逐句」自带的 `zhuju-measure.sty` 放到论文编译目录（或通过 `TEXINPUTS` 指定路径），在用户 `main.tex` 的 `\documentclass{...}` 之后加 **1 行**：
+**方式 A（推荐，最显式稳定）**：把「逐句」自带的 `longhand-measure.sty` 放到论文编译目录（或通过 `TEXINPUTS` 指定路径），在用户 `main.tex` 的 `\documentclass{...}` 之后加 **1 行**：
 
 ```latex
-\usepackage{zhuju-measure}
+\usepackage{longhand-measure}
 ```
 
 > **方式 B（v0.2 零侵入进阶，可选）**：如果不想改用户 `main.tex`，App 调用 `latexmk` 时可通过 `-usepretex` 注入（仅在用户 `\documentclass` 后生效需用 `\AddToHook{begindocument/before}`）：
 > ```bash
 > latexmk -pdf -interaction=nonstopmode \
->   -usepretex='\AddToHook{begindocument/before}{\RequirePackage{zhuju-measure}}' \
+>   -usepretex='\AddToHook{begindocument/before}{\RequirePackage{longhand-measure}}' \
 >   main.tex
 > ```
 > 注：方式 B 要求较新的 LaTeX2e（TeX Live 2021+）且部分特殊 class 可能与 `usepretex` 冲突，MVP 阶段建议优先支持方式 A，并用方式 B 作为无修改探测。
 
-### 2. `zhuju-measure.sty` 最小实现（约 70 行）
+### 2. `longhand-measure.sty` 最小实现（约 70 行）
 
-该宏包同时完成三件事：① 用 `zref-savepos` + `zref-abspage` 在 `abstract`、每个 `\section` 及正文结束处自动打点；② 在 `\AtEndDocument` 输出一份干净、机器可直接解析的 `<jobname>.zhuju.tsv` 文件（不再去正则硬解脆弱的 `.aux`）；③ 导出物理页高、版心顶/底坐标、单/双栏标志，供 App 精确换算百分比。
+该宏包同时完成三件事：① 用 `zref-savepos` + `zref-abspage` 在 `abstract`、每个 `\section` 及正文结束处自动打点；② 在 `\AtEndDocument` 输出一份干净、机器可直接解析的 `<jobname>.longhand.tsv` 文件（不再去正则硬解脆弱的 `.aux`）；③ 导出物理页高、版心顶/底坐标、单/双栏标志，供 App 精确换算百分比。
 
 ```latex
-% zhuju-measure.sty — 逐句 v0.2 章节页码与页内位置采集宏包
+% longhand-measure.sty — 逐句 v0.2 章节页码与页内位置采集宏包
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{zhuju-measure}[2026/01/01 Zhuju section page measurement]
+\ProvidesPackage{longhand-measure}[2026/01/01 Longhand section page measurement]
 
 \RequirePackage{zref-abspage}
 \RequirePackage{zref-savepos}
@@ -73,97 +73,97 @@ AI/CV/NLP 顶会分为**双栏**（CVPR、ICCV、ECCV、ACL、EMNLP、ICML、AAA
 % 关键：默认 savepos 只记录 posx/posy，必须显式加上 abspage
 \zref@addprops{savepos}{abspage}
 
-\newcounter{zhuju@idx}
-\gdef\zhuju@list{} % 记录按顺序采集的条目：{idx}{kind}{title}
-\newif\ifzhuju@bodyended
-\zhuju@bodyendedfalse
+\newcounter{longhand@idx}
+\gdef\longhand@list{} % 记录按顺序采集的条目：{idx}{kind}{title}
+\newif\iflonghand@bodyended
+\longhand@bodyendedfalse
 
 % 记录当前活跃条目的结束点
-\newcommand{\zhuju@markend}{%
-  \ifnum\value{zhuju@idx}>0
-    \zsavepos{zhuju:end:\the\value{zhuju@idx}}%
+\newcommand{\longhand@markend}{%
+  \ifnum\value{longhand@idx}>0
+    \zsavepos{longhand:end:\the\value{longhand@idx}}%
   \fi
 }
 
 % 开启一个新条目（start 应在标题或环境开始排版后调用）
-\newcommand{\zhuju@begin}[2]{% #1=kind (abstract|section), #2=title
-  \stepcounter{zhuju@idx}%
-  \zsavepos{zhuju:start:\the\value{zhuju@idx}}%
-  \xappto\zhuju@list{{\the\value{zhuju@idx}}{#1}{\detokenize{#2}}}%
+\newcommand{\longhand@begin}[2]{% #1=kind (abstract|section), #2=title
+  \stepcounter{longhand@idx}%
+  \zsavepos{longhand:start:\the\value{longhand@idx}}%
+  \xappto\longhand@list{{\the\value{longhand@idx}}{#1}{\detokenize{#2}}}%
 }
 
 % 1) 挂钩 abstract 环境
 \BeforeBeginEnvironment{abstract}{%
-  \ifzhuju@bodyended\else
-    \zhuju@markend
+  \iflonghand@bodyended\else
+    \longhand@markend
   \fi
 }
 \AtBeginEnvironment{abstract}{%
-  \ifzhuju@bodyended\else
-    \zhuju@begin{abstract}{Abstract}%
+  \iflonghand@bodyended\else
+    \longhand@begin{abstract}{Abstract}%
   \fi
 }
 \BeforeEndEnvironment{abstract}{%
-  \ifzhuju@bodyended\else
-    \zhuju@markend
+  \iflonghand@bodyended\else
+    \longhand@markend
   \fi
 }
 
 % 2) 挂钩 \section（兼容带星号 \section* 和可选参数 \section[short]{long}）
 %    在 \section 之前记录上一节结束点，在标题排版后立即记录本节起点
-\let\zhuju@orig@section\section
+\let\longhand@orig@section\section
 \RenewDocumentCommand{\section}{s o m}{%
-  \ifzhuju@bodyended\else
-    \zhuju@markend
+  \iflonghand@bodyended\else
+    \longhand@markend
   \fi
   \IfBooleanTF{#1}{%
-    \zhuju@orig@section*{#3}%
+    \longhand@orig@section*{#3}%
   }{%
-    \IfNoValueTF{#2}{\zhuju@orig@section{#3}}{\zhuju@orig@section[#2]{#3}}%
+    \IfNoValueTF{#2}{\longhand@orig@section{#3}}{\longhand@orig@section[#2]{#3}}%
   }%
-  \ifzhuju@bodyended\else
-    \zhuju@begin{section}{#3}%
+  \iflonghand@bodyended\else
+    \longhand@begin{section}{#3}%
   \fi
 }
 
 % 3) 在参考文献或附录前封口正文，避免把 References/Appendix 计入最后一节
-\newcommand{\zhuju@endbody}{%
-  \ifzhuju@bodyended\else
-    \zhuju@markend
-    \global\zhuju@bodyendedtrue
+\newcommand{\longhand@endbody}{%
+  \iflonghand@bodyended\else
+    \longhand@markend
+    \global\longhand@bodyendedtrue
   \fi
 }
-\pretocmd{\bibliography}{\zhuju@endbody}{}{}
-\pretocmd{\printbibliography}{\zhuju@endbody}{}{}
-\pretocmd{\appendix}{\zhuju@endbody}{}{}
+\pretocmd{\bibliography}{\longhand@endbody}{}{}
+\pretocmd{\printbibliography}{\longhand@endbody}{}{}
+\pretocmd{\appendix}{\longhand@endbody}{}{}
 
-% 4) 文档结束时输出干净的 TSV 文件：<jobname>.zhuju.tsv
+% 4) 文档结束时输出干净的 TSV 文件：<jobname>.longhand.tsv
 %    注意：第 1 遍编译后 zref 将坐标写入 .aux，latexmk 自动触发第 2 遍编译，
 %    第 2 遍输出即为精确的收敛坐标。
-\newwrite\zhuju@out
-\def\zhuju@emit#1#2#3{%
-  \immediate\write\zhuju@out{%
+\newwrite\longhand@out
+\def\longhand@emit#1#2#3{%
+  \immediate\write\longhand@out{%
     SEC\string\t#1\string\t#2\string\t#3\string\t%
-    \zref@extractdefault{zhuju:start:#1}{abspage}{0}\string\t%
-    \zposx{zhuju:start:#1}\string\t%
-    \zposy{zhuju:start:#1}\string\t%
-    \zref@extractdefault{zhuju:end:#1}{abspage}{0}\string\t%
-    \zposx{zhuju:end:#1}\string\t%
-    \zposy{zhuju:end:#1}%
+    \zref@extractdefault{longhand:start:#1}{abspage}{0}\string\t%
+    \zposx{longhand:start:#1}\string\t%
+    \zposy{longhand:start:#1}\string\t%
+    \zref@extractdefault{longhand:end:#1}{abspage}{0}\string\t%
+    \zposx{longhand:end:#1}\string\t%
+    \zposy{longhand:end:#1}%
   }%
 }
-\def\zhuju@iter#1#2#3{%
-  \zhuju@emit{#1}{#2}{#3}%
-  \@ifnextchar\zhuju@stop{\@gobble}{\zhuju@iter}%
+\def\longhand@iter#1#2#3{%
+  \longhand@emit{#1}{#2}{#3}%
+  \@ifnextchar\longhand@stop{\@gobble}{\longhand@iter}%
 }
 
 \AtEndDocument{%
-  \zhuju@endbody
+  \longhand@endbody
   % 计算版心顶部在物理页面坐标系中的 y（单位 sp）：
   % LaTeX 顶边距 = 1in + \voffset + \topmargin + \headheight + \headsep
   \dimen0=\dimexpr\paperheight - 1in - \voffset - \topmargin - \headheight - \headsep\relax
-  \immediate\openout\zhuju@out=\jobname.zhuju.tsv\relax
-  \immediate\write\zhuju@out{%
+  \immediate\openout\longhand@out=\jobname.longhand.tsv\relax
+  \immediate\write\longhand@out{%
     META\string\t%
     \number\paperwidth\string\t%
     \number\paperheight\string\t%
@@ -171,22 +171,22 @@ AI/CV/NLP 顶会分为**双栏**（CVPR、ICCV、ECCV、ACL、EMNLP、ICML、AAA
     \number\textheight\string\t%
     \if@twocolumn 2\else 1\fi
   }%
-  \ifx\zhuju@list\@empty\else
-    \expandafter\zhuju@iter\zhuju@list\zhuju@stop
+  \ifx\longhand@list\@empty\else
+    \expandafter\longhand@iter\longhand@list\longhand@stop
   \fi
-  \immediate\closeout\zhuju@out
+  \immediate\closeout\longhand@out
 }
 \makeatother
 ```
 
 > **实现注记**：
-> - `\zref@newlabel` 在 `.aux` 中本身形如 `\zref@newlabel{zhuju:start:1}{\abspage{1}\posx{6479946}\posy{45678900}}`。App 如果不想多生成一个 `.zhuju.tsv`，也可直接解析 `.aux` 中的 `\zref@newlabel`；但输出 `.zhuju.tsv` 的好处是同时带出了页面几何参数（`META` 行）和章节标题映射，解析代码只需 20 行且不耦合 `zref` 内部序列化格式。
+> - `\zref@newlabel` 在 `.aux` 中本身形如 `\zref@newlabel{longhand:start:1}{\abspage{1}\posx{6479946}\posy{45678900}}`。App 如果不想多生成一个 `.longhand.tsv`，也可直接解析 `.aux` 中的 `\zref@newlabel`；但输出 `.longhand.tsv` 的好处是同时带出了页面几何参数（`META` 行）和章节标题映射，解析代码只需 20 行且不耦合 `zref` 内部序列化格式。
 > - `\RenewDocumentCommand` 为 LaTeX2e 2020-10 起内置命令（旧版需 `\RequirePackage{xparse}`）。
 > - 在极少数自定义类（如部分会议样式把 `abstract` 塞进 `\twocolumn[...]`）中，`\zsavepos` 仍可正常工作，但 `abstract` 若横跨双栏顶部，App 计算其占比时可按单栏处理（或直接以 `Introduction` 起点判定 `abstract` 结束）。
 
 ### 3. App 解析什么文件？如何算出“第 X 页的 Y%”？
 
-`latexmk -pdf main.tex` 结束后，App 读取同目录下的 **`main.zhuju.tsv`**（UTF-8 文本，制表符分隔）：
+`latexmk -pdf main.tex` 结束后，App 读取同目录下的 **`main.longhand.tsv`**（UTF-8 文本，制表符分隔）：
 
 ```tsv
 META	40258437	52099154	47362867	42598400	2
@@ -252,7 +252,7 @@ function sectionSpanPages(
 
 #### 已知误差来源与缓解
 - **跨页浮动体（`figure*` / `table`）**：LaTeX 浮动体可能漂移到下一节所在页的顶部，导致章节的“起止文本跨度”包含相邻节的图，或被自己的图顺延。对 8 页论文的宏观预算判断，这种 ±0.15 页波动通常可接受；UI 上建议展示为“约 2.6 页（第 3 页 25% → 第 5 页 85%）”而非过度精确到两位小数。
-- **需要两遍编译收敛**：`latexmk` 会自动监测 `.aux` 变化并重跑 `pdflatex`，通常 2 遍后 `.zhuju.tsv` 即完全稳定；App 只需等待 `latexmk` 进程以退出码 0 结束后读取即可。
+- **需要两遍编译收敛**：`latexmk` 会自动监测 `.aux` 变化并重跑 `pdflatex`，通常 2 遍后 `.longhand.tsv` 即完全稳定；App 只需等待 `latexmk` 进程以退出码 0 结束后读取即可。
 
 ---
 
@@ -267,7 +267,7 @@ function sectionSpanPages(
 | **自带 `latexmk`** | ✅ 自带，开箱即用 | ❌ 初始不含，需 `sudo tlmgr install latexmk` | ❌ **不走 `latexmk`**（内置构建引擎，自己管多遍编译与 BibTeX） |
 | **底层编译引擎** | `pdfLaTeX` / `XeLaTeX` / `LuaLaTeX` 全支持 | 全支持（按需装包） | **仅基于 XeTeX**（不支持原生 `pdfLaTeX`） |
 | **CVPR / NeurIPS / ACL 模板兼容性** | ★★★★★ **100% 零缺包**，与 arXiv / OpenReview / CMT 后台环境高度一致 | ★★★★☆ 补齐宏包后与 MacTeX 完全一致；但初次编新模板可能报 `File xxx.sty not found` | ★★★☆☆ 现代模板大多能编，但依赖 `pdfLaTeX` 特性（如 `microtype` 扩展、特定 PostScript/T1 字体微调、老旧 `breakurl`）的模板偶有报错或**断行/页数与官方 pdfLaTeX 有细微差异** |
-| **支持 `zref` 与 `.zhuju.tsv`** | ✅ 原生支持 | ✅ 需 `tlmgr install zref etoolbox` | ✅ 自动拉取 `zref`，但默认删除中间文件，需 `tectonic -X compile --keep-intermediates`（自定义 `\openout` 输出路径亦需实测验证） |
+| **支持 `zref` 与 `.longhand.tsv`** | ✅ 原生支持 | ✅ 需 `tlmgr install zref etoolbox` | ✅ 自动拉取 `zref`，但默认删除中间文件，需 `tectonic -X compile --keep-intermediates`（自定义 `\openout` 输出路径亦需实测验证） |
 | **离线使用** | ✅ 完全离线 | ✅ 装好包后完全离线 | ⚠️ 首次遇到新宏包必须联网拉取 bundle |
 | **中文 PDF 支持（若需）** | ✅ 完整支持 `xelatex` + `ctex` | ⚠️ 需额外 `tlmgr install collection-langchinese`（~300 MB） | ✅ 原生 XeTeX，Unicode/系统字体友好 |
 

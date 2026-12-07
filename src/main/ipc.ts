@@ -1,6 +1,6 @@
 import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron'
 import { join } from 'node:path'
-import { IPC, type ZhujuApi } from '../shared/ipc'
+import { IPC, type LonghandApi } from '../shared/ipc'
 import { PaperSession } from './paper'
 import { Settings } from './settings'
 import { getTemplates } from './templates'
@@ -11,7 +11,7 @@ export function connectWindow(win: BrowserWindow): void {
   const paper = new PaperSession(resources, settings, event => {
     if (!win.isDestroyed()) win.webContents.send(IPC.evtReferenceChanged, event)
   })
-  type Requests = Omit<ZhujuApi, 'onReferenceChanged' | 'onFlushRequest'>
+  type Requests = Omit<LonghandApi, 'onReferenceChanged' | 'onFlushRequest'>
   const handlers: Requests = {
     getSettings: async () => settings.get(),
     updateSettings: async patch => settings.update(patch),

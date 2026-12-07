@@ -1,14 +1,14 @@
 # 句槽模板调研说明（AI / CV / NLP 顶会论文）
 
 > 对应模板产出：`resources/templates/{abstract,intro,related,method,experiments,conclusion}.yaml`
-> 目标场景：计算机领域（AI / CV / NLP）8 页会议论文（如 CVPR / ICCV / ECCV / NeurIPS / ICML / ICLR / ACL / EMNLP / AAAI），对应 `zhuju.yaml` 默认的 `conf-8` 预设。
+> 目标场景：计算机领域（AI / CV / NLP）8 页会议论文（如 CVPR / ICCV / ECCV / NeurIPS / ICML / ICLR / ACL / EMNLP / AAAI），对应 `longhand.yaml` 默认的 `conf-8` 预设。
 
 ---
 
 ## 一、设计原则与兼容说明
 
 1. **导师规范为最高优先级**：所有章节的句槽划分、`guidance` 要点及篇幅建议均严格对齐导师规范（摘要逐句结构、引言动机图与贡献点、相关工作末段写区别、方法“图 + caption 看懂 85%”、实验四类必选内容与丰富图表、8 页篇幅分配、每句有信息量、用领域通用词不造词）。
-2. **与现有写作协议完全兼容**：`resources/ZHUJU_PROTOCOL.md` 已约定的 11 个常用句槽键（`abstract` 的 `task` / `motivation` / `method` / `contribution` / `result`、`intro` 的 `contribution`、`related` 的 `difference`、`method` 的 `caption`、`experiments` 的 `sota` / `ablation` / `analysis` / `visualization`）全部原样保留，并在此基础上按顶会通用结构补全其余句子类型。
+2. **与现有写作协议完全兼容**：`resources/LONGHAND_PROTOCOL.md` 已约定的 11 个常用句槽键（`abstract` 的 `task` / `motivation` / `method` / `contribution` / `result`、`intro` 的 `contribution`、`related` 的 `difference`、`method` 的 `caption`、`experiments` 的 `sota` / `ablation` / `analysis` / `visualization`）全部原样保留，并在此基础上按顶会通用结构补全其余句子类型。
 3. **句槽 ≠ 段落号**：除摘要外，其余章节均为多段结构。句槽表示“该句承担的修辞/信息功能”，不与段号强绑定；每个槽位的 `hint` 中标注了其常见位置（如第 1 段、最后一段、各模块小节开头）与中文初稿常用句式。
 4. **结构校验契约**：严格符合 `src/shared/model.ts` 中的 `SlotTemplate` / `SlotDef` 类型；`key` 均为 `[a-z0-9_-]` 小写英文，`label` 控制在 6 字以内，`guidance` 为 3–8 条单句中文要点。
 
@@ -33,7 +33,7 @@
 - **公开指南交叉印证**：
   - Bill Freeman（MIT）[*How to Write a Good CVPR Submission*](https://billf.mit.edu/sites/default/files/files/documents/cvprPapers.pdf) 与 Jia-Bin Huang [*How to Write a Clear Paper*](https://www.slideshare.net/slideshow/how-to-write-a-clear-paper-111082531/111082531) 均将顶会摘要归纳为紧凑的 5 步流（Context/Problem → Gap → Approach → Key Ideas → Results），强调单段 150–250 词、零废话。
   - Noah A. Smith [*Writing Well*](https://n-smith.github.io/writing-well.html) 强调科学主张精确、避免空洞形容词与无根据的夸大，以及不生造无必要的新术语。
-- **有把握之处**：摘要结构高度标准化，导师规范与 `ZHUJU_PROTOCOL.md` 已精确到句级，5 个槽位顺序清晰、无歧义。
+- **有把握之处**：摘要结构高度标准化，导师规范与 `LONGHAND_PROTOCOL.md` 已精确到句级，5 个槽位顺序清晰、无歧义。
 - **没把握 / 需关注之处**：部分作者习惯在摘要末尾加一句代码开源承诺（如“代码将开源于……”），当前未单设 `code` 槽，可归入 `result` 句尾或由用户按需补充。
 
 ---
@@ -68,7 +68,7 @@
   - Vered Shwartz [*Tips for Writing NLP Papers*](https://veredshwartz.medium.com/tips-for-writing-nlp-papers-15822f79024f) 同样强调要围绕“与本文的异同”组织文献，避免空泛贬低前人。
 - **有把握之处**：用“主题分类 → 方法特点 → 现有局限”组织前几段，用“与本文具体区别”收尾，逻辑闭环清晰且高度凝练。
 - **没把握 / 需关注之处**：
-  - **章节顺序**：CV 顶会（CVPR/ICCV/ECCV）多将 Related Work 放在第 2 节（与本项目默认 `zhuju.yaml` 一致）；部分 NLP/ML 论文（ACL/NeurIPS）会将其放在实验之后、结论之前，以便读者理解方法后再读对比。当前模板按导师规范（第 2 节）编写。
+  - **章节顺序**：CV 顶会（CVPR/ICCV/ECCV）多将 Related Work 放在第 2 节（与本项目默认 `longhand.yaml` 一致）；部分 NLP/ML 论文（ACL/NeurIPS）会将其放在实验之后、结论之前，以便读者理解方法后再读对比。当前模板按导师规范（第 2 节）编写。
   - **差异对比位置**：另一常见写法是在**每个子主题段末尾**各写 1–2 句与本文的区别；本模板严格遵循导师要求，统一归口到最后一段的 `difference` 槽。
 
 ---
@@ -145,4 +145,4 @@
 2. **8 页会议的篇幅边界（已决定：以导师规范为准，v0.2 默认 前三节 ≤ 2.25 页、方法 2.5–3 页、实验 ≥ 3.5 页）**。调研时的原建议如下，仅供参考：导师单章要求相加（前 3 节 ≤ 2.25 页 + 方法 2.5–3 页 + 实验 ≥ 3.5 页 + 结论 ~0.25 页 = 8.5–9.0 页）略超 8 页上限。在 v0.2 实现自动页数预算提醒时，建议将 8 页会议的默认推荐范围定为：**前 3 节 ≤ 2.0 页（硬红线 2.25 页）、方法 2.25–2.5 页（软上限 2.75 页）、实验 ≥ 3.5 页、结论 ~0.25 页**——请确认是否符合导师对实际投稿的偏好。
 3. **Related Work 对比方式与位置**：当前严格按导师规范将 `difference` 放在 Related Work 最后一段，且默认 Related Work 位于第 2 节。如果用户后续投 ACL/NeurIPS 需要将 Related Work 后置或分小段对比，是否需要提供备选模板？
 4. **理论型论文 / ACL 独立 Limitations**：当前模板面向最常见的“方法提出型” AI/CV/NLP 论文。若用户有偏理论证明的文章或投 ACL 系需要独立 `limitations` 章节，后续可扩展对应模板。
-5. **句槽粒度与 `ZHUJU_PROTOCOL.md` 同步**：目前 6 份模板共有 39 个句槽定义（单章 4–9 个）。待用户审阅确认后，将 `resources/templates/*.yaml` 正式移入 `resources/templates/` 时，建议同步更新 `resources/ZHUJU_PROTOCOL.md` 中的“常用句槽”列表，让外部项目对话也能准确打标新增的句槽（如 `background` / `insight` / `formulation` / `module_goal` / `setup` / `limitation` 等）。
+5. **句槽粒度与 `LONGHAND_PROTOCOL.md` 同步**：目前 6 份模板共有 39 个句槽定义（单章 4–9 个）。待用户审阅确认后，将 `resources/templates/*.yaml` 正式移入 `resources/templates/` 时，建议同步更新 `resources/LONGHAND_PROTOCOL.md` 中的“常用句槽”列表，让外部项目对话也能准确打标新增的句槽（如 `background` / `insight` / `formulation` / `module_goal` / `setup` / `limitation` 等）。

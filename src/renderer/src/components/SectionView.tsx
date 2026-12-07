@@ -125,7 +125,7 @@ export function SectionView({ section, state, template, allowPaste, onMineChange
             <p>参考稿里还没有分好句的内容。</p>
           ) : (
             <p>
-              还没有参考稿。让项目对话按 <code>ZHUJU_PROTOCOL.md</code> 写入 <code>reference/{section.id}.md</code>
+              还没有参考稿。让项目对话按 <code>LONGHAND_PROTOCOL.md</code> 写入 <code>reference/{section.id}.md</code>
               ，这里会自动出现。
             </p>
           )}

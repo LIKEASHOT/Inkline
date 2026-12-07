@@ -1,9 +1,9 @@
 {
-  "name": "zhuju",
+  "name": "longhand",
   "productName": "逐句",
   "version": "0.1.0",
   "private": true,
-  "description": "逐句：一句一句亲手写论文",
+  "description": "逐句（Longhand）：一句一句亲手写论文",
   "main": "./out/main/index.js",
   "type": "module",
   "scripts": {
@@ -15,7 +15,7 @@
     "dist": "electron-vite build && electron-builder --mac",
     "e2e": "electron-vite build && node scripts/e2e.mjs",
     "pack": "electron-vite build && electron-builder --mac --dir",
-    "e2e:packaged": "npm run pack && ZHUJU_APP_BIN=\"release/mac-arm64/逐句.app/Contents/MacOS/逐句\" node scripts/e2e.mjs"
+    "e2e:packaged": "npm run pack && LONGHAND_APP_BIN=\"release/mac-arm64/逐句.app/Contents/MacOS/逐句\" node scripts/e2e.mjs"
   },
   "dependencies": {
     "chokidar": "^6.0.0",
@@ -38,10 +38,10 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/LIKEASHOT/zhuju.git"
+    "url": "https://github.com/LIKEASHOT/longhand.git"
   },
   "build": {
-    "appId": "io.github.likeashot.zhuju",
+    "appId": "io.github.likeashot.longhand",
     "productName": "逐句",
     "directories": {
       "output": "release"

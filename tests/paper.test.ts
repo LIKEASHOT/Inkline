@@ -44,7 +44,7 @@ it('writes mine atomically while retaining unknown document, sentence and stats 
 })
 
 it('fills venue and section defaults and preserves extra YAML fields on updates', () => {
-  const file = join(dir, 'zhuju.yaml')
+  const file = join(dir, 'longhand.yaml')
   for (const [input, pages] of [['{}', 8], ['venue: conf-9', 9], ['venue: journal', 14]]) {
     writeFileSync(file, String(input))
     expect(readConfig(dir)?.pageLimit).toBe(pages)
@@ -61,8 +61,8 @@ it('smoke: initializes a paper, reads three new anchors, saves and exports the C
   expect(await session.open(dir)).toBeNull()
   const first = await session.init(dir, opts)
   expect(first.config.pageLimit).toBe(14)
-  expect(readFileSync(join(dir, 'ZHUJU_PROTOCOL.md'), 'utf8')).toBe(readFileSync(resolve('resources/ZHUJU_PROTOCOL.md'), 'utf8'))
-  const raw = ['p1.s1', 'p1.s2', 'p2.s1'].map(id => '<!-- zj:' + id + ' -->\n参考' + id).join('\n')
+  expect(readFileSync(join(dir, 'LONGHAND_PROTOCOL.md'), 'utf8')).toBe(readFileSync(resolve('resources/LONGHAND_PROTOCOL.md'), 'utf8'))
+  const raw = ['p1.s1', 'p1.s2', 'p2.s1'].map(id => '<!-- lh:' + id + ' -->\n参考' + id).join('\n')
   writeFileSync(join(dir, 'reference/abstract.md'), raw)
   await vi.waitFor(() => expect(session.section('abstract').reference.sentences).toHaveLength(3), { timeout: 4000 })
   const refs = session.section('abstract').reference.sentences
@@ -75,15 +75,15 @@ it('smoke: initializes a paper, reads three new anchors, saves and exports the C
   const output = session.exportDraft()
   expect(output).toEqual({ path: join(dir, 'export/draft-zh.md'), written: 3, stale: 1, total: 3 })
   expect(readFileSync(output.path, 'utf8')).toBe('# Abstract\n\n第一句。第二句。\n\n第三句。\n\n# Introduction\n')
-  writeFileSync(join(dir, 'ZHUJU_PROTOCOL.md'), '用户的版本')
+  writeFileSync(join(dir, 'LONGHAND_PROTOCOL.md'), '用户的版本')
   expect((await session.init(dir, { title: '替代', venue: 'conf-8' })).config.sections).toHaveLength(2)
-  expect(readFileSync(join(dir, 'ZHUJU_PROTOCOL.md'), 'utf8')).toBe('用户的版本')
+  expect(readFileSync(join(dir, 'LONGHAND_PROTOCOL.md'), 'utf8')).toBe('用户的版本')
 })
 
 it('coalesces atomic replacements, snapshots old bytes, ignores content-equivalent changes and closes old watchers', async () => {
   const folder = join(dir, 'reference')
   const file = join(folder, 'intro.md')
-  const raw = '<!-- zj:p1.s1 -->\n原稿'
+  const raw = '<!-- lh:p1.s1 -->\n原稿'
   mkdirSync(folder)
   writeFileSync(file, raw)
   await session.init(dir, opts)
@@ -93,7 +93,7 @@ it('coalesces atomic replacements, snapshots old bytes, ignores content-equivale
   renameSync(join(folder, '.temp'), file)
   await vi.waitFor(() => expect(events).toHaveLength(1), { timeout: 4000 })
   expect(events[0].reference.sentences[0].text).toBe('改稿')
-  const history = join(dir, '.zhuju/reference-history/intro')
+  const history = join(dir, '.longhand/reference-history/intro')
   const entries = readdirSync(history)
   expect(entries).toHaveLength(1)
   expect(entries[0]).toMatch(/^\d{8}-\d{6}\.md$/)

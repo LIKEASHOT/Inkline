@@ -4,7 +4,7 @@ import { connectWindow } from './ipc'
 import { join } from 'node:path'
 
 // 测试用：隔离设置目录，避免端到端测试改写真实设置
-if (process.env.ZHUJU_USER_DATA) app.setPath('userData', process.env.ZHUJU_USER_DATA)
+if (process.env.LONGHAND_USER_DATA) app.setPath('userData', process.env.LONGHAND_USER_DATA)
 
 function createWindow(): void {
   const win = new BrowserWindow({
