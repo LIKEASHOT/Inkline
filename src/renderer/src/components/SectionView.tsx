@@ -7,6 +7,7 @@ interface Props {
   section: SectionConfig
   state: SectionState
   template?: SlotTemplate
+  allowPaste: boolean
   onMineChange(sentences: MineSentence[]): void
   onBlocked(): void
 }
@@ -18,7 +19,7 @@ const STATUS_TEXT: Record<Row['status'], string> = {
   orphan: '参考已删除'
 }
 
-export function SectionView({ section, state, template, onMineChange, onBlocked }: Props) {
+export function SectionView({ section, state, template, allowPaste, onMineChange, onBlocked }: Props) {
   const [showGuide, setShowGuide] = useState(true)
   const [activeId, setActiveId] = useState<string | null>(null)
   const inputs = useRef(new Map<string, HandInputHandle>())
@@ -39,21 +40,26 @@ export function SectionView({ section, state, template, onMineChange, onBlocked 
     onMineChange(next)
   }
 
-  const handleChange = (row: Row, value: string, delta: number) => {
-    upsert(row.id, (m) => ({
-      ...m,
-      zh: value,
-      // 第一次落笔时记下当时参考句的版本
-      zhRefHash: m.zhRefHash ?? (m.zh === '' ? row.ref?.hash : undefined),
-      stats: { typed: (m.stats?.typed ?? 0) + delta, pasteBlocked: m.stats?.pasteBlocked ?? 0 }
-    }))
+  const handleChange = (row: Row, value: string, delta: number, source: 'typed' | 'pasted') => {
+    upsert(row.id, (m) => {
+      const st = { typed: 0, pasteBlocked: 0, ...m.stats }
+      if (source === 'typed') st.typed += delta
+      else st.pasted = (st.pasted ?? 0) + delta
+      return {
+        ...m,
+        zh: value,
+        // 第一次落笔时记下当时参考句的版本
+        zhRefHash: m.zhRefHash ?? (m.zh === '' ? row.ref?.hash : undefined),
+        stats: st
+      }
+    })
   }
 
   const handleBlocked = (row: Row) => {
     onBlocked()
     upsert(row.id, (m) => ({
       ...m,
-      stats: { typed: m.stats?.typed ?? 0, pasteBlocked: (m.stats?.pasteBlocked ?? 0) + 1 }
+      stats: { typed: 0, ...m.stats, pasteBlocked: (m.stats?.pasteBlocked ?? 0) + 1 }
     }))
   }
 
@@ -161,9 +167,10 @@ export function SectionView({ section, state, template, onMineChange, onBlocked 
                       else inputs.current.delete(row.id)
                     }}
                     value={row.mine?.zh ?? ''}
+                    blockPaste={!allowPaste}
                     placeholder={row.ref ? '照着参考，用自己的话写这句' : '写下这句'}
                     onFocus={() => setActiveId(row.id)}
-                    onChange={(v, d) => handleChange(row, v, d)}
+                    onChange={(v, d, src) => handleChange(row, v, d, src)}
                     onBlocked={() => handleBlocked(row)}
                     onEnter={() => focusNext(row.id)}
                   />

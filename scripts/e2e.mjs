@@ -100,6 +100,9 @@ try {
   await send('Input.insertText', { text: '中文' })
   await sleep(100)
   check(await evaluate(`document.querySelectorAll('.hand-input')[1].value === '中文'`), '输入法上屏文字正常写入')
+  await sleep(900)
+  const mIme = JSON.parse(readFileSync(join(paperDir, 'mine/abstract.json'), 'utf8'))
+  check(mIme.sentences.find((s) => s.id === 'p1.s2')?.stats?.typed === 2, '输入法只按上屏的字计数（拼音字母不算）')
 
   // 自动保存
   await sleep(1200)
@@ -123,6 +126,28 @@ try {
   check(true, '点“已看过新参考”后标记清除')
   check(existsSync(join(paperDir, '.zhuju/reference-history/abstract')), '旧参考稿已快照到 .zhuju/reference-history')
 
+  // 粘贴开关：打开后允许粘贴，并单独记字数；关上后恢复拦截
+  const cmdV = async () => {
+    await send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'v', code: 'KeyV', windowsVirtualKeyCode: 86, modifiers: 4, commands: ['paste'] })
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'v', code: 'KeyV', windowsVirtualKeyCode: 86, modifiers: 4 })
+    await sleep(200)
+  }
+  await evaluate(`document.querySelector('.field.toggle input').click()`)
+  await sleep(200)
+  await evaluate(`document.querySelectorAll('.hand-input')[2].focus()`)
+  await cmdV()
+  check(await evaluate(`document.querySelectorAll('.hand-input')[2].value === '这段是从 AI 那里复制来的'`), '打开“允许粘贴”后 Cmd+V 能粘进来')
+  await evaluate(`document.querySelector('.field.toggle input').click()`)
+  await sleep(200)
+  await evaluate(`document.querySelectorAll('.hand-input')[2].focus()`)
+  await cmdV()
+  check(await evaluate(`document.querySelectorAll('.hand-input')[2].value === '这段是从 AI 那里复制来的'`), '关上开关后再次拦截粘贴')
+  await sleep(900)
+  const m2 = JSON.parse(readFileSync(join(paperDir, 'mine/abstract.json'), 'utf8'))
+  const s3 = m2.sentences.find((s) => s.id === 'p1.s3')
+  check(s3?.stats?.pasted === 14 && (s3?.stats?.typed ?? 0) === 0, '粘贴的字单独计入 stats.pasted，不算手打')
+  check(JSON.parse(readFileSync(join(userData, 'settings.json'), 'utf8')).allowPaste === false, '开关状态写入设置')
+
   // 导出
   const exp = await evaluate(`window.zhuju.exportDraft()`)
   const draft = readFileSync(exp.path, 'utf8')
@@ -132,6 +157,14 @@ try {
   await evaluate(`document.querySelectorAll('.hand-input')[2].focus()`)
   await sleep(200)
   await shot('e2e-final.png')
+
+  // 打完字立刻关窗：防抖还没到也不能丢
+  await evaluate(`document.querySelectorAll('.hand-input')[0].focus()`)
+  await send('Input.insertText', { text: '最后一笔' })
+  evaluate('window.close()').catch(() => {})
+  await new Promise((r) => { app.once('exit', r); setTimeout(r, 4000) })
+  const m3 = JSON.parse(readFileSync(join(paperDir, 'mine/abstract.json'), 'utf8'))
+  check(m3.sentences.find((s) => s.id === 'p1.s1')?.zh.endsWith('最后一笔'), '打完字立刻关窗，最后的输入也已保存')
 } catch (e) {
   check(false, String(e))
   try { await shot('e2e-error.png') } catch {}

@@ -11,7 +11,7 @@ export function connectWindow(win: BrowserWindow): void {
   const paper = new PaperSession(resources, settings, event => {
     if (!win.isDestroyed()) win.webContents.send(IPC.evtReferenceChanged, event)
   })
-  type Requests = Omit<ZhujuApi, 'onReferenceChanged'>
+  type Requests = Omit<ZhujuApi, 'onReferenceChanged' | 'onFlushRequest'>
   const handlers: Requests = {
     getSettings: async () => settings.get(),
     updateSettings: async patch => settings.update(patch),

@@ -23,6 +23,7 @@ export function App() {
   const [sections, setSections] = useState<Record<string, SectionState>>({})
   const [activeId, setActiveId] = useState<string>('abstract')
   const [templates, setTemplates] = useState<SlotTemplate[]>([])
+  const [allowPaste, setAllowPaste] = useState(false)
   const [toast, setToast] = useState<{ text: string; action?: { label: string; run(): void } } | null>(null)
   const toastTimer = useRef<number>(0)
 
@@ -59,6 +60,7 @@ export function App() {
     api
       .getSettings()
       .then(async (s) => {
+        setAllowPaste(!!s.allowPaste)
         if (s.lastPaper) {
           try {
             const snap = await api.openPaper(s.lastPaper)
@@ -84,13 +86,21 @@ export function App() {
 
   // 我的稿：本地立即更新，防抖保存
   const pending = useRef(new Map<string, { timer: number; sentences: MineSentence[] }>())
-  const flush = useCallback((sectionId: string) => {
-    const p = pending.current.get(sectionId)
-    if (!p) return
-    window.clearTimeout(p.timer)
-    pending.current.delete(sectionId)
-    api.saveMine(sectionId, p.sentences).catch((err) => showToast(`保存失败：${String(err)}`))
-  }, [showToast])
+  const flush = useCallback(
+    async (sectionId: string): Promise<void> => {
+      const p = pending.current.get(sectionId)
+      if (!p) return
+      window.clearTimeout(p.timer)
+      pending.current.delete(sectionId)
+      try {
+        await api.saveMine(sectionId, p.sentences)
+      } catch (err) {
+        showToast(`保存失败：${String(err)}`)
+      }
+    },
+    [showToast]
+  )
+  const flushAll = useCallback(() => Promise.all([...pending.current.keys()].map(flush)).then(() => {}), [flush])
 
   const onMineChange = useCallback(
     (sectionId: string, sentences: MineSentence[]) => {
@@ -103,14 +113,16 @@ export function App() {
     [flush]
   )
 
+  // 关窗/退出前，主进程会等这里写完再关
+  useEffect(() => api.onFlushRequest(flushAll), [flushAll])
   useEffect(() => {
-    const onUnload = () => [...pending.current.keys()].forEach(flush)
+    const onUnload = () => void flushAll()
     window.addEventListener('beforeunload', onUnload)
     return () => window.removeEventListener('beforeunload', onUnload)
-  }, [flush])
+  }, [flushAll])
 
   const switchSection = (id: string) => {
-    flush(activeId)
+    void flush(activeId)
     setActiveId(id)
     document.querySelector('.main')?.scrollTo({ top: 0 })
   }
@@ -118,12 +130,14 @@ export function App() {
   const totals = useMemo(() => {
     let typed = 0
     let blocked = 0
+    let pasted = 0
     for (const s of Object.values(sections))
       for (const m of s.mine.sentences) {
         typed += m.stats?.typed ?? 0
         blocked += m.stats?.pasteBlocked ?? 0
+        pasted += m.stats?.pasted ?? 0
       }
-    return { typed, blocked }
+    return { typed, blocked, pasted }
   }, [sections])
 
   if (phase.kind === 'loading') return <div className="splash">逐句</div>
@@ -188,14 +202,28 @@ export function App() {
               ))}
             </select>
           </label>
+          <label className="field toggle" title="默认关闭：输入框只接受手打">
+            <span>允许粘贴</span>
+            <input
+              type="checkbox"
+              role="switch"
+              checked={allowPaste}
+              onChange={async (e) => {
+                const v = e.target.checked
+                setAllowPaste(v)
+                await api.updateSettings({ allowPaste: v })
+                showToast(v ? '已允许粘贴，粘进来的字会单独记录' : '已恢复只能手打')
+              }}
+            />
+          </label>
           <div className="stats">
-            手打 {totals.typed} 字 · 拦下粘贴 {totals.blocked} 次
+            手打 {totals.typed} 字 · 拦下粘贴 {totals.blocked} 次{totals.pasted > 0 && ` · 粘贴 ${totals.pasted} 字`}
           </div>
           <div className="foot-actions">
             <button
               className="ghost-btn"
               onClick={async () => {
-                Object.keys(sections).forEach(flush)
+                await flushAll()
                 const r = await api.exportDraft()
                 showToast(`已导出中文稿：${r.written}/${r.total} 句${r.stale ? `，${r.stale} 句参考已变更` : ''}`, {
                   label: '在访达中显示',
@@ -208,7 +236,7 @@ export function App() {
             <button
               className="ghost-btn"
               onClick={async () => {
-                Object.keys(sections).forEach(flush)
+                await flushAll()
                 const d = await api.pickPaperDir()
                 if (d) openDir(d)
               }}
@@ -226,6 +254,7 @@ export function App() {
             section={active}
             state={activeState}
             template={template}
+            allowPaste={allowPaste}
             onMineChange={(s) => onMineChange(active.id, s)}
             onBlocked={() => showToast('逐句只收手打的字，粘贴已拦下')}
           />

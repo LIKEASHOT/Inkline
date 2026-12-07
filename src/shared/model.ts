@@ -61,7 +61,7 @@ export interface MineSentence {
   /** 我开始写这句时，参考中文的 hash；与当前参考 hash 不同即“参考已变更” */
   zhRefHash?: string
   /** 统计：手打字符数、被拦截的粘贴次数 */
-  stats?: { typed: number; pasteBlocked: number }
+  stats?: { typed: number; pasteBlocked: number; /** 允许粘贴时粘进来的字数 */ pasted?: number }
   /** 预留（v0.2 英文阶段）：en、enRefZhHash。v0.1 不读不写，但保存时须原样保留已有字段。 */
   en?: string
   updatedAt: number
@@ -109,6 +109,8 @@ export interface SlotTemplate {
 export interface AppSettings {
   recentPapers: string[]
   lastPaper?: string
+  /** 是否允许在我的输入框粘贴；默认 false（禁止） */
+  allowPaste?: boolean
   /** 写作模式，v0.1 只有对照模式 */
   mode: 'compare'
 }

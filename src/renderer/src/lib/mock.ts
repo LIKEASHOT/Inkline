@@ -141,6 +141,7 @@ export function createMockApi(): ZhujuApi {
     onReferenceChanged: (cb) => {
       listeners.add(cb)
       return () => listeners.delete(cb)
-    }
+    },
+    onFlushRequest: () => () => {}
   }
 }

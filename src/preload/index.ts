@@ -18,6 +18,11 @@ const api: ZhujuApi = {
     const listener = (_event: IpcRendererEvent, change: ReferenceChangedEvent) => cb(change)
     ipcRenderer.on(IPC.evtReferenceChanged, listener)
     return () => { ipcRenderer.removeListener(IPC.evtReferenceChanged, listener) }
+  },
+  onFlushRequest(cb) {
+    const listener = () => { cb().catch(() => {}).finally(() => ipcRenderer.send(IPC.flushDone)) }
+    ipcRenderer.on(IPC.evtFlushRequest, listener)
+    return () => { ipcRenderer.removeListener(IPC.evtFlushRequest, listener) }
   }
 }
 

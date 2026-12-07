@@ -45,6 +45,8 @@ export interface ZhujuApi {
 
   // 事件：reference/ 下文件新增/修改/删除后推送（防抖后）
   onReferenceChanged(cb: (e: ReferenceChangedEvent) => void): Unsubscribe
+  /** 窗口关闭/退出前，主进程请求界面把未保存的内容写盘；cb 完成后主进程才关窗 */
+  onFlushRequest(cb: () => Promise<void>): Unsubscribe
 }
 
 /** ipcMain.handle / ipcRenderer.invoke 的 channel 名 */
@@ -61,7 +63,9 @@ export const IPC = {
   getTemplates: 'templates:get',
   revealInFinder: 'shell:reveal',
   // main → renderer 事件
-  evtReferenceChanged: 'evt:reference-changed'
+  evtReferenceChanged: 'evt:reference-changed',
+  evtFlushRequest: 'evt:flush-request',
+  flushDone: 'flush:done'
 } as const
 
 declare global {
