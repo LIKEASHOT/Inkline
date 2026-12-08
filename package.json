@@ -15,7 +15,8 @@
     "dist": "electron-vite build && electron-builder --mac",
     "e2e": "electron-vite build && node scripts/e2e.mjs",
     "pack": "electron-vite build && electron-builder --mac --dir",
-    "e2e:packaged": "npm run pack && INKLINE_APP_BIN=\"release/mac-arm64/逐句.app/Contents/MacOS/逐句\" node scripts/e2e.mjs"
+    "e2e:packaged": "npm run pack && INKLINE_APP_BIN=\"release/mac-arm64/逐句.app/Contents/MacOS/逐句\" node scripts/e2e.mjs",
+    "install-app": "npm run pack && osascript -e 'tell application \"逐句\" to quit' ; sleep 1 && ditto \"release/mac-arm64/逐句.app\" \"/Applications/逐句.app\" && open -a \"/Applications/逐句.app\""
   },
   "dependencies": {
     "chokidar": "^6.0.0",

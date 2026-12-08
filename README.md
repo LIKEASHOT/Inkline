@@ -48,6 +48,7 @@ npm run dev        # 开发模式
 npm test           # 单元测试
 npm run e2e        # 端到端测试（启动真实 Electron）
 npm run typecheck
+npm run install-app  # 打包并安装到 /Applications（会先退出正在运行的逐句）
 ```
 
 技术栈：Electron + electron-vite + React + TypeScript，chokidar 监听文件。
